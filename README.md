@@ -1,280 +1,529 @@
-# CalendarNotes
-An Electron application for daily notes (or journal) entries saved to a SQLite DB and searchable by words.
+<h1 align="center">Calendar Notes</h1>
 
-Current release:
-<br/>https://github.com/dhunt84971/CalendarNotes/releases/tag/v2.4.2
+<p align="center">
+  A desktop journal for people who think in days.<br/>
+  Click a date, write the day down, and find it again months later with two words.
+</p>
 
-[Build History](BUILD_HISTORY.md)
+<p align="center">
+  <a href="https://github.com/dhunt84971/CalendarNotes/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/dhunt84971/CalendarNotes"></a>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20Linux-blue">
+  <img alt="Built with Electron" src="https://img.shields.io/badge/built%20with-Electron-47848F">
+  <a href="license"><img alt="License" src="https://img.shields.io/github/license/dhunt84971/CalendarNotes"></a>
+</p>
 
+<p align="center">
+  <img src="./screenshots/main_markdown.png" alt="Calendar Notes in the Tron theme, showing a day's note rendered as markdown" width="900">
+</p>
 
-This is a port of an application originally written in Gambas.  Much of the code for the calendar component came from a 
-javascript tutorial taken from here:
-<br/>https://code.tutsplus.com/tutorials/how-to-build-a-beautiful-calendar-widget--net-12538
+Calendar Notes keeps every day's entry in a single SQLite file that lives wherever
+you put it. Notes are plain text, so nothing is locked up in a proprietary format,
+but they render as markdown the moment you ask for it — headings, tables, code
+blocks, block quotes and checkboxes included.
 
-<img src="./screenshots/markdown.png">
+Alongside the daily journal there is a persistent task list that never scrolls
+away, a word search that covers every note you have ever written, and an optional
+Documents mode for the longer-lived pages that do not belong to any single day.
+
+---
+
+## Contents
+
+- [Highlights](#highlights)
+- [Installation](#installation)
+- [First Run](#first-run)
+- [Daily Notes](#daily-notes)
+- [Tasks](#tasks)
+- [Date Navigation](#date-navigation)
+- [Markdown](#markdown)
+- [Side-by-Side Editing](#side-by-side-editing)
+- [Full-Window Notes](#full-window-notes)
+- [Search](#search)
+- [Documents](#documents)
+- [Export](#export)
+- [Themes](#themes)
+- [Settings](#settings)
+- [Keyboard Shortcuts](#keyboard-shortcuts)
+- [Where Your Notes Live](#where-your-notes-live)
+- [Troubleshooting](#troubleshooting)
+- [Development](#development)
+- [Related Projects](#related-projects)
+- [License](#license)
+
+---
+
+## Highlights
+
+| | |
+| --- | --- |
+| **One note per day** | Click any date on the calendar and that day's note opens. Days that already have a note are highlighted. |
+| **Markdown when you want it** | Write plain text, then switch to a rendered view — or show both at once with **SIDE-BY-SIDE**. |
+| **Search that finds things** | Type two or three words and get back every date, and every document page, that contains all of them. Matches are highlighted in place. |
+| **A task list that stays put** | Reminders and to-do items live outside the calendar so they are always on screen. |
+| **Documents** | An optional hierarchical tree of documents and pages for reference material that is not tied to a date. |
+| **Export** | Any document or page goes out as PDF or DOCX, with an optional table of contents. |
+| **Nine built-in themes** | Plus import and export of your own theme files. |
+| **Your file, your folder** | A single SQLite database you can point anywhere — a synced folder, a USB stick, a NAS share. |
+
+---
+
+## Installation
+
+Download the package for your platform from the
+[releases page](https://github.com/dhunt84971/CalendarNotes/releases).
+
+### Windows
+
+Run `CalendarNotes Setup <version>.exe`. The installer lets you choose the
+installation directory and creates Start Menu and desktop shortcuts.
+
+### Linux
+
+Install the `.deb` package. It targets Debian-based distributions, including
+Ubuntu and Linux Mint:
+
+```bash
+sudo apt update
+sudo apt install ./calendar-notes_<version>_amd64.deb
+```
+
+Calendar Notes then appears in the application launcher. If your distribution's
+`apt` is too old to install a local file, use `gdebi` instead:
+
+```bash
+sudo apt install gdebi
+sudo gdebi calendar-notes_<version>_amd64.deb
+```
+
+> **Upgrading?** Your notes are not touched by an installation. The database and
+> settings live in your user profile, not in the program folder — see
+> [Where Your Notes Live](#where-your-notes-live).
+
+---
+
+## First Run
+
+Calendar Notes opens on today's date with an empty note and a default
+configuration — no setup, no account, no connection string. A new SQLite
+database is created in your user profile the first time the application starts.
+
+Everything after that is optional: point the application at a different database
+file, pick a theme, turn on Documents. All of it lives behind the gear icon in
+the top right corner.
+
+---
+
+## Daily Notes
+
+The notes area on the right is the heart of the application. Whatever you type
+there belongs to the date selected on the calendar.
+
+<p align="center">
+  <img src="./screenshots/main_edit.png" alt="The notes editor in plain text editing mode" width="900">
+</p>
+
+**SAVE** writes the current note to the database. When there are unsaved edits,
+the button changes to `*SAVE*` so the pending change is impossible to miss.
+Notes are also saved automatically when you change dates, switch panels, or close
+the application — and if a save is somehow still pending at shutdown, the
+application waits for it rather than dropping it.
+
+**REVERT** throws away unsaved edits and reloads the note from the database. It
+is the undo button for the moment you realize the cat walked across the keyboard.
+
+---
+
+## Tasks
+
+The **TASKS** tab holds a single, persistent list that is not attached to any
+date. It is the right place for reminders, shopping lists and long-running
+to-dos — anything that should stay visible no matter which day you are looking
+at.
+
+Tasks are plain text, saved automatically when you click away from the list,
+switch panels, change the date, or press `Ctrl+S`. Use the daily note to record
+that you actually worked on something; use the task list to remember that you
+still have to.
+
+---
+
+## Date Navigation
+
+| Control | Action |
+| --- | --- |
+| Click a day | Opens that day's note |
+| `⟨` / `⟩` | Previous / next month |
+| `Ctrl` + `⟨` / `⟩` | Previous / next **year** |
+| `⟩⟩` | Jump straight to today |
+
+Days that already contain a note are shown highlighted, so a month at a glance
+tells you where the gaps are.
+
+---
+
+## Markdown
+
+Notes are stored as plain text, but the **MARKDOWN** button renders them.
+Headings, **bold**, _italics_, tables, nested lists, block quotes, fenced code
+blocks and inline HTML all work, courtesy of
+[marked](https://github.com/markedjs/marked).
+
+Calendar Notes adds one extra piece of syntax of its own — a checkbox:
+
+```
+|X| Something that is done
+|_| Something that is not
+```
+
+Rendered notes are read-only. Click **EDIT** to go back to the text.
+
+Right-clicking inside the editor offers **INSERT TABLE**, which drops a markdown
+table skeleton at the cursor, along with **COPY** and **PASTE**.
+
+<p align="center">
+  <img src="./screenshots/context_editor.png" alt="The editor context menu offering Insert Table, Copy and Paste" width="900">
+</p>
+
+---
+
+## Side-by-Side Editing
+
+**SIDE-BY-SIDE** splits the notes area: source on the left, live preview on the
+right. The preview updates as you type, which makes it the easiest way to get a
+table or a nested list right the first time.
+
+<p align="center">
+  <img src="./screenshots/main_split.png" alt="Side-by-side editing with markdown source on the left and the rendered preview on the right" width="900">
+</p>
+
+---
+
+## Full-Window Notes
+
+The arrow to the left of **NOTES** hides the calendar and the side panels, giving
+the editor the whole window. Click it again to bring them back. The divider
+between the two halves can also be dragged if you would rather just rebalance
+them, and the application remembers where you left it.
+
+<p align="center">
+  <img src="./screenshots/fullwindow_notes.png" alt="The notes editor expanded to fill the entire window" width="900">
+</p>
+
+---
+
+## Search
+
+Click **SEARCH**, type one or more words, and press `GO` (or `Enter`). The
+search is inclusive: only entries containing **all** of the words are returned.
+
+<p align="center">
+  <img src="./screenshots/search_results.png" alt="Search results listing matching document pages and dates, with the search term highlighted in the note" width="900">
+</p>
+
+Results arrive as a list of buttons. Document pages are listed first as
+`Document > Page`, followed by every matching date. Matching words are
+highlighted in the note currently on screen.
+
+Hover over any result to preview it in the notes area without leaving the
+search; click it to go there for real.
+
+<p align="center">
+  <img src="./screenshots/search_preview.png" alt="Hovering a search result previews that day's note with the matches highlighted" width="900">
+</p>
+
+---
+
+## Documents
+
+Documents are for the writing that does not belong to a particular day:
+references, procedures, checklists, project pages. Each document holds any
+number of pages, documents can be nested inside one another, and every page is
+edited with the same editor — markdown and all — as a daily note.
+
+Documents are **off by default**. Turn them on with *Enable Documents Feature* in
+settings, and a **DOCS** tab appears beside TASKS and SEARCH.
+
+<p align="center">
+  <img src="./screenshots/documents.png" alt="The Documents panel showing a document tree on the left and the page list on the right" width="900">
+</p>
+
+The document tree sits in the left panel; the pages of the selected document
+appear in their own panel on the right. `+` and `-` beside **+ ADD DOC** expand
+and collapse the whole tree.
+
+### Adding Documents and Pages
+
+- **+ ADD DOC** creates a new top-level document, together with its first page.
+- **+ ADD PAGE** adds a page to the document currently selected.
+- To create a sub-document, right-click a document and choose **ADD DOC**.
+
+New documents and pages are given a default name; rename them from the context
+menu.
+
+<p align="center">
+  <img src="./screenshots/documents_subdoc.png" alt="A page belonging to a nested sub-document, rendered as markdown" width="900">
+</p>
+
+### Document Context Menu
+
+Right-click a document in the tree.
+
+<p align="center">
+  <img src="./screenshots/context_document.png" alt="The right-click context menu for a document" width="900">
+</p>
+
+| Item | Action |
+| --- | --- |
+| **ADD DOC** | Add a document beneath the selected one |
+| **RENAME** | Rename it. Documents at the same level must have unique names |
+| **REMOVE** | Delete it, along with every sub-document and page it contains |
+| **MOVE UP** / **MOVE DOWN** | Reorder it among its siblings. The nesting level does not change |
+| **EXPORT…** | Export the document — see [Export](#export) |
+
+### Page Context Menu
+
+Right-click a page in the page list.
+
+<p align="center">
+  <img src="./screenshots/context_page.png" alt="The right-click context menu for a page" width="900">
+</p>
+
+| Item | Action |
+| --- | --- |
+| **RENAME** | Rename it. Pages within a document must have unique names |
+| **REMOVE** | Delete the page |
+| **INCREASE INDENT** / **DECREASE INDENT** | Indent the page button to show how pages relate to one another. This is presentation only |
+| **MOVE UP** / **MOVE DOWN** | Reorder the page |
+| **EXPORT…** | Export the page — see [Export](#export) |
+
+### Drag and Drop
+
+Documents and pages can be rearranged by dragging. Dragging a document carries
+its sub-documents with it; pages can be dragged from one document to another.
+Drop a document onto the **+ ADD DOC** button to move it back to the top level.
+
+---
+
+## Export
+
+Right-click a document or a page and choose **EXPORT…**.
+
+<p align="center">
+  <img src="./screenshots/export_dialog.png" alt="The export dialog with file type, orientation, table of contents and export mode options" width="900">
+</p>
+
+| Option | Choices |
+| --- | --- |
+| **File Type** | PDF or DOCX |
+| **Page Orientation** | Portrait or landscape |
+| **Include Table of Contents** | Builds a TOC from the markdown headings (H1–H3) in the content. In both formats the entries are clickable links with dot leaders and page numbers |
+| **Export Mode** | *Single Document* writes every page into one file; *Individual Documents* writes one file per page |
+| **Export All Sub Documents** | Include everything nested beneath the selected document |
+
+---
+
+## Themes
+
+Nine themes ship with the application. Pick one from the settings dialog and it
+is applied immediately.
+
+<table>
+  <tr>
+    <td align="center"><b>Default</b><br/><img src="./screenshots/theme_default.png" alt="Default theme" width="420"></td>
+    <td align="center"><b>Warm</b><br/><img src="./screenshots/theme_warm.png" alt="Warm theme" width="420"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Cool</b><br/><img src="./screenshots/theme_cool.png" alt="Cool theme" width="420"></td>
+    <td align="center"><b>Green</b><br/><img src="./screenshots/theme_green.png" alt="Green theme" width="420"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>Pink</b><br/><img src="./screenshots/theme_pink.png" alt="Pink theme" width="420"></td>
+    <td align="center"><b>Metal</b><br/><img src="./screenshots/theme_metal.png" alt="Metal theme" width="420"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>OrangeWave</b><br/><img src="./screenshots/theme_orangewave.png" alt="OrangeWave theme" width="420"></td>
+    <td align="center"><b>Tron</b><br/><img src="./screenshots/theme_tron.png" alt="Tron theme" width="420"></td>
+  </tr>
+  <tr>
+    <td align="center" colspan="2"><b>Clu</b><br/><img src="./screenshots/theme_clu.png" alt="Clu theme" width="420"></td>
+  </tr>
+</table>
+
+Themes are JSON files. **Export** writes the current theme to a file you can
+edit or share; **Import** copies a theme file into your profile, after which it
+appears in the dropdown like any built-in one. For a visual way to build them,
+see the [Calendar Notes Themes](https://github.com/dhunt84971/CalendarNotes-Themes)
+editor.
+
+---
+
+## Settings
+
+Click the gear in the top right corner.
+
+<p align="center">
+  <img src="./screenshots/settings.png" alt="The settings dialog showing database file, theme, spell checking and documents options" width="900">
+</p>
+
+| Setting | What it does |
+| --- | --- |
+| **Database File** | The SQLite file holding your notes, tasks and documents. **Browse** to point the application at a different one |
+| **Theme** | Choose a theme, or **Import** / **Export** theme files |
+| **Enable Spell Checking** | Red-underline misspelled words in the editor |
+| **Enable Documents Feature** | Show the **DOCS** tab and the document tree |
+
+The installed version number is shown in the bottom left of the dialog.
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| --- | --- |
+| `Ctrl` + `S` | Save the current note or task list |
+| `Tab` | Insert a tab character in the editor |
+| `Enter` | Run the search, from the search box |
+| `Esc` | Close the settings dialog, the export dialog, or a context menu |
+| `Ctrl` + click on `⟨` / `⟩` | Move the calendar a year instead of a month |
+
+---
+
+## Where Your Notes Live
+
+Everything you write goes into one SQLite database file. Unless you move it, it
+is created in your user profile — **not** in the program folder, so installing a
+new version never touches it.
+
+| Platform | Default database | Settings and themes |
+| --- | --- | --- |
+| **Windows** | `%APPDATA%\Calendar Notes\calendar-notes.db` | `%APPDATA%\Calendar Notes\` |
+| **Linux** | `~/.config/Calendar Notes/calendar-notes.db` | `~/.config/Calendar Notes/` |
+| **macOS** | `~/Library/Application Support/Calendar Notes/calendar-notes.db` | `~/Library/Application Support/Calendar Notes/` |
+
+### Backing Up
+
+Copy the database file. That is the whole backup — notes, tasks and documents
+are all inside it.
+
+### Moving It Somewhere Else
+
+Put the file wherever suits you — a synced folder, an encrypted volume, a
+network share — and point Calendar Notes at it with **Browse** in settings. The
+choice is remembered, so this only has to be done once.
+
+> **Coming from version 1.x?** Older releases kept `.calendarNotes.db` inside the
+> installation folder on Windows and in your home directory on Linux. If you are
+> upgrading from one of those, copy that file somewhere safe first, then select it
+> with **Browse** after the new version is installed.
+
+---
+
+## Troubleshooting
+
+Calendar Notes writes a log file every time it starts, capturing errors from both
+the main and renderer processes. The file is overwritten on each launch, so
+reproduce the problem and then read the log.
+
+| Platform | Log file |
+| --- | --- |
+| **Windows** | `%APPDATA%\Calendar Notes\calendar-notes.log` |
+| **Linux** | `~/.config/Calendar Notes/calendar-notes.log` |
+| **macOS** | `~/Library/Application Support/Calendar Notes/calendar-notes.log` |
+
+On Windows the quickest way there is `Win`+`R`, then paste:
+
+```
+%APPDATA%\Calendar Notes\calendar-notes.log
+```
+
+---
+
+## Development
+
+Calendar Notes is an Electron application built with
+[electron-vite](https://electron-vite.org/), using
+[better-sqlite3](https://github.com/WiseLibs/better-sqlite3) for storage,
+[marked](https://github.com/markedjs/marked) for markdown and
+[docx](https://docx.js.org/) for Word export.
+
+The calendar widget began life as
+[this tutorial](https://code.tutsplus.com/tutorials/how-to-build-a-beautiful-calendar-widget--net-12538),
+and the application as a whole is a port of an earlier version written in Gambas.
+
+### Prerequisites
+
+- **Node.js** v18 or later (v20 recommended) and npm
+- A C/C++ toolchain, if `better-sqlite3` has to be compiled from source
+
+On Debian or Ubuntu:
+
+```bash
+sudo apt-get update
+sudo apt-get install nodejs npm python3 build-essential
+```
+
+### Getting Started
+
+```bash
+git clone https://github.com/dhunt84971/CalendarNotes.git
+cd CalendarNotes
+npm install
+npm start
+```
+
+`npm start` runs `electron-vite dev`: it builds the main and preload scripts,
+starts a Vite dev server for the renderer and launches the application. Renderer
+changes hot-reload; changes to the main process or preload scripts need a
+restart.
+
+On some Linux systems the Electron sandbox fails with a SUID error about
+`chrome-sandbox`. Work around it during development with:
+
+```bash
+npm run dev          # already sets ELECTRON_DISABLE_SANDBOX=1
+```
+
+### Building Install Packages
+
+Packages are produced by `electron-builder` and written to `release/`.
+
+| Command | Output |
+| --- | --- |
+| `npm run dist:linux` | `release/calendar-notes_<version>_amd64.deb` |
+| `npm run dist:win` | `release/CalendarNotes Setup <version>.exe` |
+| `npm run dist:mac` | macOS package |
+| `npm run dist` | Package for the current OS |
+
+Build on the operating system you are targeting. Cross-compilation is only
+partly supported — building the Windows installer on Linux needs `wine` and
+`mono` installed.
+
+### Project Layout
+
+```
+src/
+  main/        Electron main process: window, IPC, logging, export back end
+  preload/     Context-isolated bridge exposed to the renderer
+  renderer/
+    components/  Calendar, editor, panels, dialogs, context menus
+    services/    Notes, tasks, documents, search, settings, export
+    database/    SQLite access and query building
+    ui/          Theme manager, DOM helpers, resizable panels
+```
+
+See [BUILD_HISTORY.md](BUILD_HISTORY.md) for the release-by-release changelog.
+
+---
 
 ## Related Projects
-
-Calendar Notes has companion projects available in the same GitHub account:
 
 | Project | Description |
 | --- | --- |
 | [Calendar Notes Themes](https://github.com/dhunt84971/CalendarNotes-Themes) | A visual theme editor for Calendar Notes. Create, edit and preview theme files with a live preview of the interface, click-to-select styling of individual UI components, and a color picker covering all 80+ theme properties. Runs on Linux and Windows. |
 | [Calendar Notes Mobile](https://github.com/dhunt84971/CalendarNotes-MobileApp) | An Android companion app that reads and writes the **same SQLite database format** as the desktop application, so notes, documents and tasks are available on the go. Includes the calendar grid, markdown editing and preview, and the hierarchical document tree. |
 
-## Installation
-To install the latest release, download the install package appropriate for the platform (exe for Windows, appimage/deb for Linux).
-<br/>
-https://github.com/dhunt84971/CalendarNotes/releases
+---
 
-### Windows Installation
-For Windows simply execute the setup.exe file.
+## License
 
-### Linux Installation
-There are two options for Linux.  
-
-**App Image Installation**
-
-The appimage is probably the easiest to install, but does not typically result in a menu integrated installation meaning it will be necessary to execute the appimage file to launch the application.  Simply use a file explorer and open the appimage and the application will run.  
-
-**DEB Installation**
-
-The deb file is suitable for all debian based distros include Ubuntu, however there is an additional dependency that is not included in the deb file that needs to be installed manually.  To install the deb file use the following commands from a terminal in the folder where the package was downloaded:
-
-```
-sudo apt update
-sudo apt install gdebi
-sudo gdebi calendarNotes_1.1.23_amd64.deb
-```
-NOTE: Substitute the example deb file name with the version that was downloaded.
-
-This should result in the Calendar Notes application becoming available from the launcher menu.  This will depend on the distro being used.
-
-### Backing Up Notes
-If the default notes file .calendar.db is being used and has not been relocated, it is imperative that this file be relocated before running the installation to update the application.  **NOT BACKING UP THE .calendarNotes.db FILE WILL RESULT IN ALL NOTES BEING LOST DURING AN UPDATE INSTALLATION.**
-
-### Windows
-Using Windows File Explorer go to the C:\Users\<username>\AppData\Local\Programs\calendarNotes folder.
-
-![image](https://user-images.githubusercontent.com/674065/155982833-0253f758-096c-4128-a96c-fb847c94a603.png)
-
-Copy the .calendarNotes.db file to another folder, such as your Documents folder.  Then perform the installation of the new version as usual and when the installation is done it is recommended that you point the new version of CalendarNotes to the relocated .calendarNotes.db file from the settings.
-![image](https://user-images.githubusercontent.com/674065/155983909-b85a3d57-6698-4806-8c46-e679c9deb20d.png)
-
-Once the .calendarNotes.db file has been relocated to the folder of your choice, it will only be necessary to select this file following each update installation.
-
-### Linux
-Copy the .calendarNotes.db file from your home directory and rename it or save it somewhere else, such as your Documents directory.  Then perform the installation as usual.  Once the installation is complete, open the CalendarNotes application and from the settings browse to the relocated/renamed .calendarNotes.db file.  (NOTE: The default file .calendarNotes.db is hidden.  Most file browsers can be configured to show hidden files from View menu or by pressing Ctrl-h.)
-
-## Configuration
-When the application is first run it will display a warning that no settings file was found.
-
-<img src="./screenshots/no_settings_warning.png">
-
-After clicking OK the application is ready to use with the default settings.  This includes using the default theme and a local SQLite database file.
-
-### Themes
-Several pre-configured themes are available from the application settings.  Examples of each are displayed below:
-
-Custom themes can be built with the [Calendar Notes Themes](https://github.com/dhunt84971/CalendarNotes-Themes) editor.
-
-**Default**
-
-<img src="./screenshots/theme_default.png" style="width: 50%; height: 50%">
-
-**Warm**
-
-<img src="./screenshots/theme_warm.png" style="width: 50%; height: 50%">
-
-**Cool**
-
-<img src="./screenshots/theme_cool.png" style="width: 50%; height: 50%">
-
-**Green**
-
-<img src="./screenshots/theme_green.png" style="width: 50%; height: 50%">
-
-**Pink**
-
-<img src="./screenshots/theme_pink.png" style="width: 50%; height: 50%">
-
-**Tron**
-
-<img src="./screenshots/markdown.png" style="width: 50%; height: 50%">
-
-**Clu**
-
-<img src="./screenshots/theme_clu.png" style="width: 50%; height: 50%">
-
-### Experimental
-The **Experimental** option is for enabling features that are still being tested.
-
-## Features
-The main feature of the application is to provide a place to enter and store notes for a particular day on the calendar.  Click on a day in the calendar and the notes for that day are displayed.  Use the **>>** button to navigate directly to today's notes.
-
-<img src="./screenshots/not_markdown.png">
-
-### Tasks
-The tasks area provides a single location for any active tasks that need to be always displayed.  The tasks are not associated with any particular day and are not archived meaning if changes are made to the tasks area and the **SAVE** button is pressed whatever changes were made to tasks are permanent.  That is why this area is meant for reminders, such as TO DO lists.  Use the Notes area to record when a task has actually been worked on.
-
-### Save and Revert
-The **SAVE** button is used to save any changes that are made to the notes or tasks.  To remind the user to press the **SAVE** button astericks (*) are placed on either side of the **SAVE** button to indicate that an edit has been made but not saved.  The only time that edits are automatically saved is when the selected date is changed.  **NOTE: This means unsaved edits will be lost if the application is closed.  Version 1.1.15+ will prompt the user if the application is being closed and there are unsaved changes.**
-
-The **REVERT** button is there to remove any unsaved edits.  For example, if the user has inadvertantly mashed on the keyboard and destroyed their notes, clicking on the **REVERT** button will pull the unedited notes from the database and load these back into the notes area.  This also applies to tasks.
-
-### Date Navigation
-Date navigation is accomplished by clicking on a date in the calendar.  This will immediately save the current notes and tasks and load the notes for the selected date.  Use the **>>** button to navigate to today and the left and right arrow buttons to move to the previous or next month.  By holding the **Ctrl** key and clicking on an arrow it is possible to move 12 months into the past or future.
-
-### Search
-One of the most powerful features of the Calendar Notes application is the simple to use search feature.  To search for a note containing some words click on the **SEARCH** button and enter the words into the text field to the left of the **GO** button then click on the **GO** button to execute the search.  The search uses an inclusive condition for the words being sought meaning that only notes containing ALL of the words will be included in the results.  The results are displayed as buttons below the search entry field.  Each button displays a date where matching words were found.
-
-<img src="./screenshots/search_results.png">
-
-By hovering over a date in the search results a preview of the note will be displayed in the notes area.  The words being searched for will be highlighted in the previewed notes.  To edit the notes for this day click on the dated button and the calendar will select that date and display the notes.
-
-### Markdown
-A markdown renderer has been included to allow the user to enter notes using markdown syntax.  To display the fully rendered markdown click on the **MARKDOWN** button.  It is not possible to edit the notes while markdown rendering is enabled.  To disable the markdown mode click on the **EDIT** button.  The markdown mode applies to the search result previews as well as the currently displayed notes.
-
-<img src="./screenshots/markdown.png">
-
-### Full Window Notes
-In order to keep the application as functional as possible the left side of the application can be hidden so that only the notes editor area is displayed.  To do this click on the left pointing arrow next to the word **NOTES** at the top of the notes editor area.  To restore the left side, click on the right pointing arrow.
-
-<img src="./screenshots/fullwindow_notes.png">
-
-
-
-## Documents
-Currently an experimental feature, enabling documents provides additional functionality allowing the user to create documents and multiple pages for each document.  Use the gear to expose the settings and check the box next to Documents to enable the feature.
-
-<img src="./screenshots/settings_documents.png">
-
-### Add a Document
-To add a document, click on the **DOCS** button to reveal the documents and then click the **+ ADD DOC** button.
-
-<img src="./screenshots/add_document.png">
-
-A page will automatically be added for the newly created document.  The new document and new page will have a default name.  Right click on the Document or Page button to display the context menu for the selected item.
-
-<img src="./screenshots/modify_document.png">
-
-Use the document and page context menus to modify the selected item.
-
-#### Document Context Menu
-  + **ADD DOC** - Add a document under the selected document.
-
-  + **RENAME** - Rename the selected document.  Documents at the same level cannot have the same name.
-
-  + **REMOVE** - Delete the selected document.  Deleting a document deletes all sub-documents and pages.
-
-  + **MOVE UP** - Move the selected document up in the list.  This does not change the level, only the order.
-
-  + **MOVE DOWN** - Move the selected document down in the list.  This does not change the level, only the order.
-
-#### Page Context Menu
-  + **RENAME** - Rename the selected page.  Pages within the same document cannot have the same name.
-
-  + **REMOVE** - Delete the selected page.
-
-  + **INCREASE INDENT** - Indent the page button to the right.  This is just a visual means of establishing a relationship between pages in the same document.
-
-  + **DECREASE INDENT** - Remove indent from the page button.  This moves the button to the left by one indent level per click.
-
-  + **MOVE UP** - Move the selected page up in the list.
-
-  + **MOVE DOWN** - Move the selected page down in the list.
-
-### Drag and Drop
-Documents and pages can be moved by dragging and dropping.  Dragging a document will move all sub-documents under that document.  Pages can be dragged from one document to another. 
-
-## Export
-Documents and pages can be exported to DOCX (Microsoft Word) or PDF format. To export, right-click on a document or page in the Documents panel and select the export option from the context menu.
-
-### Export Options
-  + **File Type** - Choose between DOCX and PDF output formats.
-
-  + **Orientation** - Select portrait or landscape page orientation.
-
-  + **Table of Contents** - Optionally include a Table of Contents at the beginning of the exported file. The TOC is generated from the markdown headings (H1, H2, H3) in the document content. In DOCX files, TOC entries are clickable links with dot leaders and page numbers. In PDF files, the TOC includes clickable links, dot leaders, and calculated page numbers.
-
-  + **Export Mode** - When exporting a document, choose between exporting all pages as a single combined file or exporting each page as an individual file.
-
-  + **Include Sub-Documents** - Optionally include all sub-documents under the selected document in the export.
-
-## Troubleshooting / Log File
-When the application starts it writes a log file that captures errors from both the main and renderer processes. The log file is overwritten each time the application is opened.
-
-**Log file location:**
-- **Windows:** `%APPDATA%\Calendar Notes\calendar-notes.log`
-- **macOS:** `~/Library/Application Support/Calendar Notes/calendar-notes.log`
-- **Linux:** `~/.config/Calendar Notes/calendar-notes.log`
-
-On Windows you can open the log file by pressing `Win+R`, pasting the following path, and pressing Enter:
-```
-%APPDATA%\Calendar Notes\calendar-notes.log
-```
-
-## Development
-
-### Prerequisites
-- **Node.js** v18 or later (v20 recommended)
-- **npm** (included with Node.js)
-- **VS Code** (recommended IDE)
-
-**Debian/Ubuntu:**
-```
-sudo apt-get update
-sudo apt-get install nodejs npm
-```
-
-It may also be necessary to install Python and build tools if the `better-sqlite3` native module needs to be compiled from source:
-```
-sudo apt-get install python3 build-essential
-```
-
-### Getting Started
-Clone the repository and install dependencies:
-```
-git clone https://github.com/dhunt84971/CalendarNotes.git
-cd CalendarNotes
-npm install
-```
-
-### Running for Development
-To launch the application in development mode with hot-reload for the renderer process:
-```
-npm start
-```
-This runs `electron-vite dev`, which builds the main and preload scripts, starts a Vite dev server for the renderer, and launches the Electron app. Changes to renderer files will hot-reload automatically. Changes to main process or preload files require restarting the command.
-
-On some Linux systems, the Electron sandbox may fail with a SUID error related to `chrome-sandbox`. To work around this during development, disable the sandbox by setting the environment variable:
-```
-ELECTRON_DISABLE_SANDBOX=1 npm run dev
-```
-
-### Building Install Packages
-Install packages are built using `electron-builder` via `electron-vite build`. The output is written to the `release/` folder.
-
-**Linux (deb):**
-```
-npm run dist:linux
-```
-Produces: `release/calendar-notes_<version>_amd64.deb`
-
-**Windows (NSIS installer):**
-```
-npm run dist:win
-```
-Produces: `release/CalendarNotes Setup <version>.exe`
-
-**macOS:**
-```
-npm run dist:mac
-```
-
-**All platforms (current OS):**
-```
-npm run dist
-```
-
-**Note:** Cross-compilation has limited support. Building Windows packages on Linux requires `wine` and `mono` to be installed. It is generally recommended to build on the target operating system.
+Released under the [MIT License](license).

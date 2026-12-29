@@ -130,10 +130,10 @@ export class NotesEditor {
           e.preventDefault();
           this.save();
         }
-        // Tab to insert tab character
+        // Indent or outdent the selection
         if (e.key === 'Tab') {
           e.preventDefault();
-          this.insertTab();
+          this.insertTab(e.shiftKey);
         }
       })
     );
@@ -363,17 +363,39 @@ export class NotesEditor {
   }
 
   /**
-   * Insert a tab character at cursor
+   * Insert or remove a tab at the cursor, or indent the selected lines.
    */
-  insertTab() {
-    const start = this.textareaEl.selectionStart;
-    const end = this.textareaEl.selectionEnd;
-    const text = this.textareaEl.value;
+  insertTab(outdent = false) {
+    const textarea = this.textareaEl;
+    const { value, selectionStart: start, selectionEnd: end, selectionDirection } = textarea;
 
-    this.textareaEl.value = text.substring(0, start) + '\t' + text.substring(end);
-    this.textareaEl.selectionStart = this.textareaEl.selectionEnd = start + 1;
+    // Use Chromium's text editing command so Tab is undoable and triggers
+    // the same input handler as typing in either a note or a document.
+    if (start === end) {
+      if (outdent) {
+        if (value[start - 1] !== '\t') return;
+        textarea.setSelectionRange(start - 1, end);
+      }
+      document.execCommand('insertText', false, outdent ? '' : '\t');
+      return;
+    }
 
-    this.markDirty();
+    const lineStart = value.slice(0, start).lastIndexOf('\n') + 1;
+    // A selection ending at the start of the next line doesn't include it.
+    const blockEnd = value[end - 1] === '\n' ? end - 1 : end;
+    const block = value.slice(lineStart, blockEnd);
+    const replacement = block.split('\n')
+      .map(line => outdent ? line.replace(/^\t/, '') : '\t' + line)
+      .join('\n');
+    if (replacement === block) return;
+
+    let newStart = start + 1;
+    if (outdent) {
+      newStart = start > lineStart && block.startsWith('\t') ? start - 1 : start;
+    }
+    textarea.setSelectionRange(lineStart, blockEnd);
+    document.execCommand('insertText', false, replacement);
+    textarea.setSelectionRange(newStart, end + replacement.length - block.length, selectionDirection);
   }
 
   /**

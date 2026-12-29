@@ -1,5 +1,9 @@
 # Build History
 
+## v2.4.3 - 2026-12-29
+- Fixed pressing Tab with text selected in a note or a document page replacing the selected text with a tab character. Tab now indents every selected line and Shift+Tab removes one level of indentation; a selection that ends at the start of the next line leaves that line alone.
+- Tab edits are now made with the editor's own text-insertion command, so they can be undone with Ctrl+Z and the side-by-side markdown preview updates with them.
+
 ## v2.4.2 - 2026-09-04
 - Fixed the current day's date appearing twice in search results. Clicking a calendar day fired the date-selected event twice, which started two concurrent saves of the day's note; both found no existing row and inserted one, leaving two rows for that date in databases created before 2.0 (which have no UNIQUE constraint on NoteDate).
 - Note saves are now serialized, and a save updates first and inserts only when nothing matched, so overlapping saves can no longer duplicate a row.
